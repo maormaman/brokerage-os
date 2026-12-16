@@ -39,7 +39,7 @@ $$, 'owner creates a task');
 select is((select created_by from public.tasks where title = 'Call landlord about suite 104'), '00000000-0000-4000-a000-000000000001'::uuid, 'created_by cannot be spoofed');
 select lives_ok($$ insert into public.notes (org_id, body) values ((select v from _ctx where k='orgA'), 'Landlord prefers email') $$, 'owner creates a note');
 select lives_ok($$ insert into public.activities (org_id, activity_type, subject) values ((select v from _ctx where k='orgA'), 'call', 'Intro call') $$, 'owner logs an activity');
-select lives_ok($$ insert into public.addresses (org_id, line1, city, state, postal_code) values ((select v from _ctx where k='orgA'), '100 Test Plaza', 'Miami', 'FL', '33130') $$, 'owner creates an address');
+select lives_ok($$ insert into public.addresses (org_id, line1, city, state, postal_code) values ((select v from _ctx where k='orgA'), '100 Test Plaza', 'Brooklyn', 'NY', '11201') $$, 'owner creates an address');
 select throws_ok($$ insert into public.documents (org_id, bucket, storage_path, file_name) values ((select v from _ctx where k='orgA'), 'documents', 'not-my-org/lease.pdf', 'lease.pdf') $$, '23514', null, 'document path must start with the org folder');
 select lives_ok($$ insert into storage.objects (bucket_id, name, owner_id) values ('documents', (select v from _ctx where k='orgA')::text || '/test/lease.pdf', '00000000-0000-4000-a000-000000000001') $$, 'owner uploads into own org folder');
 select throws_ok($$ update public.organization_members set role = 'agent' where user_id = '00000000-0000-4000-a000-000000000001' $$, '23514', null, 'last owner cannot be demoted');

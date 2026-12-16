@@ -7,6 +7,7 @@ built on Supabase (PostgreSQL, Auth, RLS, Storage, Edge Functions).
 - Architecture and implementation checklist (single source of truth):
   https://claude.ai/artifact/4sijY9jJ1HxQDGF1g13Lkt
 - Supabase project ref: `noulmvjazjvcdtpktlzi` (development, synthetic data only)
+- Market: the five New York City boroughs (one `markets` row per borough, neighbourhoods as `submarkets`)
 
 ## Layout
 
@@ -22,7 +23,7 @@ built on Supabase (PostgreSQL, Auth, RLS, Storage, Edge Functions).
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Foundation: orgs, roles, RLS helpers, audit, shared records, storage | Applied; 46/46 tests pass |
-| 1 | CRM, property inventory, listings | Not started |
+| 1 | CRM, property inventory, listings, link tables, views, search RPCs, NYC demo seed | Applied; 54/54 tests pass (Phase 0 suite still 46/46) |
 | 2 | Requirements, deals, commissions, dashboards | Not started |
 | 3 | Enrichment, provenance, market intelligence | Not started |
 | 4 | Matching engine | Not started |
@@ -36,3 +37,15 @@ built on Supabase (PostgreSQL, Auth, RLS, Storage, Edge Functions).
 - `org_settings.outbound_mode` defaults to `disabled`; only an owner can set `live`.
 - Development uses synthetic data only. Never delete or overwrite production data.
 - Every table: `org_id`, RLS enabled, explicit grants (this project does not auto-grant to `authenticated`).
+
+## Demo data
+
+`private.seed_demo_data(org_id, owner_user_id, agent_user_id)` fills an empty organization with fictional
+NYC retail records (6 properties, 15 spaces, 5 listings, 11 companies, 12 contacts, 8 leads). Names are invented,
+emails use `@example.test`, phones use 555-01xx. Only the database owner / service_role can run it, and it refuses
+to run in an organization with live outbound mode or existing properties. The Phase 1 tests call it inside a rollback.
+
+## Rolling back
+
+Run the `supabase/rollback/NNNN_down.sql` files in reverse order, newest first. The down scripts drop tables and
+are only safe while the database holds synthetic data.
