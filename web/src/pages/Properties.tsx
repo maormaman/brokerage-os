@@ -109,7 +109,7 @@ export function PropertyDetail() {
       supabase.from('properties').select('*, addresses(line1, city, state, postal_code), markets(name), submarkets(name)').eq('id', id!).single(),
       supabase.from('property_spaces').select('*').eq('property_id', id!).is('deleted_at', null).order('suite'),
       supabase.from('listings').select('id, title, status, transaction_type, asking_rent, rent_basis, asking_price, expires_on').eq('property_id', id!).is('deleted_at', null),
-      supabase.from('property_tenants').select('id, lease_start, lease_end, sf, rent_amount, rent_basis, space_id, companies:tenant_company_id(id, legal_name)').eq('property_id', id!),
+      supabase.from('property_tenants').select('id, lease_start, lease_end, sf, rent_amount, rent_basis, space_id, companies!property_tenants_org_id_tenant_company_id_fkey(id, legal_name)').eq('property_id', id!),
     ])
     return { data: { p: p.data, spaces: spaces.data ?? [], listings: listings.data ?? [], tenants: tenants.data ?? [] }, error: p.error ?? spaces.error ?? tenants.error }
   }, [id])
@@ -118,6 +118,7 @@ export function PropertyDetail() {
   const p: any = data.p
   return (
     <>
+      {error && <p className="error">Some details could not load: {error}</p>}
       <PageHead title={p.name || p.addresses?.line1}
         sub={[p.addresses && `${p.addresses.line1}, ${p.addresses.city ?? ''} ${p.addresses.postal_code ?? ''}`, p.submarkets?.name, p.markets?.name].filter(Boolean).join(' · ')}
         actions={<StatusControl entity="property" id={p.id} value={p.status} options={ENUMS.property_status} onChanged={reload} />} />

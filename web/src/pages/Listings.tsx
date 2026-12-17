@@ -84,16 +84,17 @@ export function ListingDetail() {
   const { data, error, loading, reload } = useData(async () => {
     const [l, agreements, inquiries] = await Promise.all([
       supabase.from('listings').select(`*, properties(id, name, addresses(line1, city, postal_code), property_spaces(id, suite, available_sf, deleted_at)),
-        landlord:landlord_company_id(id, legal_name), landlord_contact:landlord_contact_id(id, full_name),
+        landlord:companies!listings_org_id_landlord_company_id_fkey(id, legal_name), landlord_contact:contacts!listings_org_id_landlord_contact_id_fkey(id, full_name),
         listing_spaces(space_id, property_spaces(id, suite, available_sf, frontage_ft, availability_status))`).eq('id', id!).single(),
       supabase.from('listing_agreements').select('*').eq('listing_id', id!),
-      supabase.from('listing_inquiries').select('id, channel, received_at, message, contacts(id, full_name), companies(id, legal_name)').eq('listing_id', id!).order('received_at', { ascending: false }),
+      supabase.from('listing_inquiries').select('id, channel, received_at, message, contacts!listing_inquiries_org_id_contact_id_fkey(id, full_name), companies!listing_inquiries_org_id_company_id_fkey(id, legal_name)').eq('listing_id', id!).order('received_at', { ascending: false }),
     ])
-    return { data: { l: l.data, agreements: agreements.data ?? [], inquiries: inquiries.data ?? [] }, error: l.error }
+    return { data: { l: l.data, agreements: agreements.data ?? [], inquiries: inquiries.data ?? [] }, error: l.error ?? agreements.error ?? inquiries.error }
   }, [id])
 
   if (!data?.l) return <Loading error={error} loading={loading} />
   const l: any = data.l
+  const loadErr = error
   const linked = new Set(l.listing_spaces.map((s: any) => s.space_id))
   const unlinked = (l.properties?.property_spaces ?? []).filter((s: any) => !s.deleted_at && !linked.has(s.id))
   return (
@@ -101,6 +102,7 @@ export function ListingDetail() {
       <PageHead title={l.title || l.properties?.name}
         sub={<><Link to={`/properties/${l.properties?.id}`}>{l.properties?.addresses?.line1}</Link> · {label(l.transaction_type)} · {label(l.exclusivity)}</>}
         actions={<StatusControl entity="listing" id={l.id} value={l.status} options={ENUMS.listing_status} onChanged={reload} />} />
+      {loadErr && <p className="error">Some details could not load: {loadErr}</p>}
       <div className="stats">
         <div className="stat"><div className="k">Asking</div><div className="v sm">{l.transaction_type === 'sale' ? money(l.asking_price) : rent(l.asking_rent, l.rent_basis) || '—'}</div><div className="note">{label(l.lease_structure)}</div></div>
         <div className="stat"><div className="k">Landlord</div><div className="v sm">{l.landlord ? <Link to={`/companies/${l.landlord.id}`}>{l.landlord.legal_name}</Link> : '—'}</div>{l.landlord_contact && <div className="note"><Link to={`/contacts/${l.landlord_contact.id}`}>{l.landlord_contact.full_name}</Link></div>}</div>

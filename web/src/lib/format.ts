@@ -1,5 +1,5 @@
 export const label = (s?: string | null) =>
-  s ? s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()).replace(/\bLoi\b/g, 'LOI').replace(/\bNnn\b/g, 'NNN') : ''
+  s ? s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()).replace(/\bloi\b/gi, 'LOI').replace(/\bnnn\b/gi, 'NNN') : ''
 
 export const money = (n?: number | null, cur = 'USD') =>
   n == null ? '' : new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD', maximumFractionDigits: 0 }).format(n)
@@ -45,5 +45,5 @@ export const ENUMS = {
   space_status: ['unknown', 'available', 'coming_available', 'occupied', 'under_negotiation', 'under_loi', 'under_lease', 'leased', 'off_market'],
   property_status: ['active', 'off_market', 'under_redevelopment', 'under_construction', 'demolished', 'unknown'],
   rent_basis: ['per_sf_year', 'per_sf_month', 'per_month', 'per_year'],
-  activity_type: ['call', 'meeting', 'email', 'text_message', 'note', 'site_visit', 'showing', 'other'],
+  activity_type: ['note', 'call', 'meeting', 'email', 'text_message', 'site_visit', 'showing', 'other'],
 } as const

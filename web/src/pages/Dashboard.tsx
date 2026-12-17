@@ -64,7 +64,7 @@ export function Dashboard() {
           <ul className="list">
             {data.followups.map((f) => (
               <li key={f.kind + f.id}>
-                <Link to={f.kind === 'contact' ? `/contacts/${f.id}` : '#'}>{f.label}</Link>
+                {f.kind === 'contact' ? <Link to={`/contacts/${f.id}`}>{f.label}</Link> : <span>{f.label}</span>}
                 <span className="muted">{label(f.kind)} · due {date(f.due_at)}</span>
               </li>
             ))}

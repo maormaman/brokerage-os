@@ -129,6 +129,7 @@ td a { font-weight: 700; text-decoration: none; }
 
 .timeline { list-style: none; padding: 0; margin: 16px 0 0; }
 .timeline li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.timeline li.muted { display: block; }
 .timeline .when { color: var(--muted); font-size: 13px; }
 .timeline p { margin: 4px 0 0; white-space: pre-wrap; }
 .logform { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
@@ -156,7 +157,7 @@ td a { font-weight: 700; text-decoration: none; }
 .store:nth-child(odd) { height: 300px; } .store:nth-child(even) { height: 360px; }
 .store .awning { height: 26px; background: repeating-linear-gradient(90deg, var(--red) 0 14px, #fff 14px 28px); }
 .store .window { flex: 1; background: #1d1d1d; border: 6px solid #2b2b2b; display: grid; place-items: center; }
-.store .window span { font-weight: 900; font-stretch: 125%; color: #fff; font-size: clamp(10px, 1.3vw, 16px); text-align: center; padding: 4px; }
+.store .window span { font-weight: 900; font-stretch: 125%; color: #fff; font-size: clamp(9px, 1.1vw, 15px); text-align: center; padding: 4px; overflow-wrap: anywhere; }
 .store:nth-child(2) .window span, .store:nth-child(4) .window span { color: var(--red); }
 .store .door { height: 70px; width: 40%; background: #2b2b2b; align-self: center; }
 .login-card { padding: clamp(24px, 6vw, 72px); display: flex; flex-direction: column; justify-content: center; gap: 12px; max-width: 520px; }

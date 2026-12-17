@@ -20,9 +20,13 @@ export function Deals() {
   const { data, error, loading, reload } = useData(async () => {
     const [open, done] = await Promise.all([
       supabase.from('v_open_deals').select('*').eq('org_id', orgId),
-      supabase.from('deals').select('id, name, stage, estimated_commission, executed_on, updated_at').eq('org_id', orgId).in('stage', ['closed', 'lost']).is('deleted_at', null).order('updated_at', { ascending: false }).limit(20),
+      supabase.from('deals').select('id, name, stage, representation, currency, estimated_commission, executed_on, expected_close_on, updated_at').eq('org_id', orgId).in('stage', ['executed', 'commission_pending', 'closed', 'lost']).is('deleted_at', null).order('updated_at', { ascending: false }).limit(40),
     ])
-    return { data: { open: (open.data ?? []) as any[], done: (done.data ?? []) as any[] }, error: open.error ?? done.error }
+    const late = ((done.data ?? []) as any[]).filter((d) => ['executed', 'commission_pending'].includes(d.stage))
+    return {
+      data: { open: [...((open.data ?? []) as any[]), ...late], done: ((done.data ?? []) as any[]).filter((d) => ['closed', 'lost'].includes(d.stage)).slice(0, 20) },
+      error: open.error ?? done.error,
+    }
   }, [orgId])
   const { data: lookups } = useData(async () => {
     const [r, l] = await Promise.all([
@@ -42,10 +46,11 @@ export function Deals() {
   }
 
   const deals = data?.open ?? []
-  const weighted = deals.reduce((s, d) => s + Number(d.weighted_commission ?? 0), 0)
+  const active = deals.filter((d) => !['executed', 'commission_pending'].includes(d.stage))
+  const weighted = active.reduce((s, d) => s + Number(d.weighted_commission ?? 0), 0)
   return (
     <>
-      <PageHead title="Deal pipeline" sub={data ? `${deals.length} open deals · ${money(deals.reduce((s, d) => s + Number(d.estimated_commission ?? 0), 0))} estimated · ${money(weighted)} weighted by probability` : ''}
+      <PageHead title="Deal pipeline" sub={data ? `${active.length} open deals · ${money(active.reduce((s, d) => s + Number(d.estimated_commission ?? 0), 0))} estimated · ${money(weighted)} weighted by probability` : ''}
         actions={<button onClick={() => setAdding(true)}>New deal</button>} />
       <p className="muted small">Drag a card to another stage, or open it to change details.</p>
       {dragErr && <p className="error">{dragErr}</p>}
@@ -68,7 +73,7 @@ export function Deals() {
                     <span>{money(d.estimated_commission, d.currency)}</span>
                     <span className="muted">{d.probability_pct != null ? `${Math.round(d.probability_pct)}%` : ''}</span>
                   </div>
-                  <div className="small muted">{label(d.representation)} rep · {d.days_in_stage ?? 0}d in stage{d.expected_close_on ? ` · close ${date(d.expected_close_on)}` : ''}</div>
+                  <div className="small muted">{d.representation ? `${label(d.representation)} rep · ` : ''}{d.days_in_stage != null ? `${d.days_in_stage}d in stage` : d.executed_on ? `executed ${date(d.executed_on)}` : ''}{d.expected_close_on ? ` · close ${date(d.expected_close_on)}` : ''}</div>
                 </div>
               ))}
             </div>
@@ -116,7 +121,7 @@ export function Deals() {
 
 export function DealDetail() {
   const { id } = useParams()
-  const { orgId } = useOrg()
+  const { orgId, members } = useOrg()
   const [editing, setEditing] = useState(false)
   const { data, error, loading, reload } = useData(async () => {
     const r = await supabase.from('deals').select(`*,
@@ -125,7 +130,7 @@ export function DealDetail() {
       deal_terms(id, version, term_type, offered_by, base_rent, rent_basis, term_months, free_rent_months, ti_allowance, purchase_price, effective_on),
       letters_of_intent(id, from_party, status, sent_on, expires_on, responded_on),
       deal_milestones(id, title, milestone_type, due_on, completed_on, status),
-      commissions(id, status, basis, rate_pct, gross_amount, currency, due_on, commission_splits(id, recipient_role, split_pct, amount), commission_payments(amount))`).eq('id', id!).single()
+      commissions(id, status, basis, rate_pct, gross_amount, currency, due_on, commission_splits(id, recipient_role, recipient_user_id, split_pct, amount, companies!commission_splits_org_id_recipient_company_id_fkey(legal_name), contacts!commission_splits_org_id_recipient_contact_id_fkey(full_name)), commission_payments(amount))`).eq('id', id!).single()
     return r
   }, [id])
 
@@ -194,7 +199,7 @@ export function DealDetail() {
             <div key={c.id} className="commission">
               <div><strong>{money(c.gross_amount, c.currency)}</strong> <Pill value={c.status} /> <span className="muted">{c.rate_pct ? `${c.rate_pct}% of ` : ''}{label(c.basis)}{c.due_on ? ` · due ${date(c.due_on)}` : ''} · {money(paid)} paid</span></div>
               {c.commission_splits.length > 0 && <ul className="list">{c.commission_splits.map((s: any) => (
-                <li key={s.id}>{label(s.recipient_role)}<span className="muted">{s.split_pct}% · {money(s.amount)}</span></li>))}</ul>}
+                <li key={s.id}>{members.find((m) => m.user_id === s.recipient_user_id)?.name ?? s.companies?.legal_name ?? s.contacts?.full_name ?? 'Unassigned'}<span className="muted">{label(s.recipient_role)} · {s.split_pct}% · {money(s.amount ?? (c.gross_amount != null && s.split_pct != null ? (c.gross_amount * s.split_pct) / 100 : null))}</span></li>))}</ul>}
             </div>
           )
         })}

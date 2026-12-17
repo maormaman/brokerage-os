@@ -78,13 +78,14 @@ export function CompanyDetail() {
       supabase.from('client_requirements').select('id, title, status, min_sf, max_sf').eq('company_id', id!).is('deleted_at', null),
       supabase.from('deal_participants').select('role, deals(id, name, stage, estimated_commission)').eq('company_id', id!),
     ])
-    return { data: { ...c.data, listings: listings.data ?? [], reqs: reqs.data ?? [], deals: deals.data ?? [] }, error: c.error }
+    return { data: { ...c.data, listings: listings.data ?? [], reqs: reqs.data ?? [], deals: deals.data ?? [] }, error: c.error ?? listings.error ?? reqs.error ?? deals.error }
   }, [id])
 
   if (!data || !data.id) return <Loading error={error} loading={loading} />
   const c: any = data
   return (
     <>
+      {error && <p className="error">Some details could not load: {error}</p>}
       <PageHead title={c.legal_name} sub={[c.dba_name && `d/b/a ${c.dba_name}`, c.industry, label(c.entity_type)].filter(Boolean).join(' · ')} />
       <div className="cols">
         <section className="panel">
