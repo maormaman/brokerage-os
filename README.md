@@ -17,6 +17,7 @@ built on Supabase (PostgreSQL, Auth, RLS, Storage, Edge Functions).
 | `supabase/rollback/` | Down script per migration |
 | `supabase/pending/` | Written but not yet applied (needs the owner to confirm the Supabase prompt) |
 | `supabase/tests/` | pgTAP tests (`supabase test db`) |
+| `web/` | React web app (sign in, dashboard, pipeline, listings, properties, requirements, contacts, companies), deployed to GitHub Pages |
 | `scripts/mcp_test_wrap.py` | Wraps a pgTAP file for one-shot execution through the Supabase MCP `execute_sql` tool |
 
 ## Status
@@ -50,7 +51,7 @@ to run in an organization with live outbound mode or existing properties. The Ph
 6 deals across the pipeline, terms and an LOI, milestones, expenses, and 2 commissions (one split 60/40, one half paid).
 
 A persistent demo org, "Demo Brokerage (synthetic)", holds both seeds so the data can be browsed in the Supabase
-Table Editor. Its users `demo.owner@example.test` and `demo.agent@example.test` have no passwords. Tests therefore
+Table Editor. Its users `demo.owner@example.test` and `demo.agent@example.test` can sign in to the web app ("Try the demo" uses the owner); the shared demo password is in `web/src/config.ts`. Tests therefore
 scope every lookup to their own test org and never assume an empty database.
 
 ## Rolling back
