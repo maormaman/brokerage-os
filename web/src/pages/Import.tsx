@@ -13,6 +13,13 @@ type Result = { contacts: number; companies: number; skipped: number; failures: 
 
 const IMPORT_TAG = 'Outlook import'
 
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+function importLabel(rows: ImportRow[]) {
+  const people = rows.filter((r) => r.first_name || r.last_name).length
+  const companies = rows.length - people
+  return `Import ${[people ? plural(people, 'person', 'people') : '', companies ? plural(companies, 'company', 'companies') : ''].filter(Boolean).join(' and ') || 'nothing'}`
+}
+
 async function insertChunked(table: string, rows: Record<string, unknown>[], failures: string[], describe: (r: any) => string) {
   for (let i = 0; i < rows.length; i += 400) {
     const chunk = rows.slice(i, i + 400)
@@ -276,7 +283,7 @@ export function Import() {
           {shown.length > 500 && <p className="muted small">Showing the first 500 of {shown.length}. All ticked rows are imported.</p>}
           <div className="importgo">
             <button className="ghost" disabled={!!busy} onClick={() => { setParsed(null); setPasted('') }}>Start over</button>
-            <button disabled={!!busy || chosen.length === 0} onClick={runImport}>{busy ?? `Import ${chosen.filter((r) => r.first_name || r.last_name).length} people${chosen.some((r) => !r.first_name && !r.last_name) ? ` and ${chosen.filter((r) => !r.first_name && !r.last_name).length} companies` : ''}`}</button>
+            <button disabled={!!busy || chosen.length === 0} onClick={runImport}>{busy ?? importLabel(chosen)}</button>
           </div>
           {error && <p className="error">{error}</p>}
         </>
