@@ -15,6 +15,7 @@ built on Supabase (PostgreSQL, Auth, RLS, Storage, Edge Functions).
 |---|---|
 | `supabase/migrations/` | Versioned, ordered SQL migrations (applied in filename order) |
 | `supabase/rollback/` | Down script per migration |
+| `supabase/pending/` | Written but not yet applied (needs the owner to confirm the Supabase prompt) |
 | `supabase/tests/` | pgTAP tests (`supabase test db`) |
 | `scripts/mcp_test_wrap.py` | Wraps a pgTAP file for one-shot execution through the Supabase MCP `execute_sql` tool |
 
@@ -24,7 +25,7 @@ built on Supabase (PostgreSQL, Auth, RLS, Storage, Edge Functions).
 |---|---|---|
 | 0 | Foundation: orgs, roles, RLS helpers, audit, shared records, storage | Applied; 46/46 tests pass |
 | 1 | CRM, property inventory, listings, link tables, views, search RPCs, NYC demo seed | Applied; 54/54 tests pass (Phase 0 suite still 46/46) |
-| 2 | Requirements, deals, commissions, dashboards | Not started |
+| 2 | Requirements, deals, terms, LOIs, milestones, commissions, splits, payments, pipeline views | Applied (0016-0018); 50/50 tests pass (Phase 0 46/46, Phase 1 54/54) |
 | 3 | Enrichment, provenance, market intelligence | Not started |
 | 4 | Matching engine | Not started |
 | 5 | Communications and campaigns (sandbox) | Not started |
@@ -45,7 +46,15 @@ NYC retail records (6 properties, 15 spaces, 5 listings, 11 companies, 12 contac
 emails use `@example.test`, phones use 555-01xx. Only the database owner / service_role can run it, and it refuses
 to run in an organization with live outbound mode or existing properties. The Phase 1 tests call it inside a rollback.
 
+`private.seed_demo_pipeline(org_id, owner_user_id, agent_user_id)` runs after it and adds 4 tenant requirements,
+6 deals across the pipeline, terms and an LOI, milestones, expenses, and 2 commissions (one split 60/40, one half paid).
+
+A persistent demo org, "Demo Brokerage (synthetic)", holds both seeds so the data can be browsed in the Supabase
+Table Editor. Its users `demo.owner@example.test` and `demo.agent@example.test` have no passwords. Tests therefore
+scope every lookup to their own test org and never assume an empty database.
+
 ## Rolling back
 
 Run the `supabase/rollback/NNNN_down.sql` files in reverse order, newest first. The down scripts drop tables and
 are only safe while the database holds synthetic data.
+The 0006-0018 down scripts have not been dry-run against the project yet (destructive SQL needs the owner's confirmation).

@@ -18,7 +18,7 @@ insert into auth.users (id, email, aud, role, instance_id) values
   ('00000000-0000-4000-a000-000000000005', 'admin.a@example.test',     'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000'),
   ('00000000-0000-4000-b000-000000000001', 'owner.b@example.test',     'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000');
 
-select is((select count(*)::int from public.profiles where email like '%@example.test'), 6, 'sign-up trigger creates a profile per user');
+select is((select count(*)::int from public.profiles where id::text like '00000000-0000-4000-a%' or id::text like '00000000-0000-4000-b%'), 6, 'sign-up trigger creates a profile per user');
 
 -- Owner A creates org A ------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-000000000001","role":"authenticated"}', true);

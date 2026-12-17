@@ -34,21 +34,21 @@ select throws_ok($$ select private.seed_demo_data((select v from _ctx where k='o
   'P0001', null, 'demo seed refuses a non-empty organization');
 select is((select count(*)::int from public.markets where org_id = (select v from _ctx where k='orgA')), 5, 'one market per NYC borough');
 
-insert into _ctx select 'l1', id from public.listings where title like 'Bedford Ave corner%';
-insert into _ctx select 'l3', id from public.listings where title like 'Hylan Commons drive-thru%';
-insert into _ctx select 'l4', id from public.listings where title like 'Manhattan Ave mixed-use%';
-insert into _ctx select 'p3', id from public.properties where name like 'Fifth Avenue Storefronts%';
-insert into _ctx select 's11', s.id from public.property_spaces s join public.properties p on p.id = s.property_id where p.name like 'Bedford Corner%' and s.suite = '100';
-insert into _ctx select 's31', s.id from public.property_spaces s join public.properties p on p.id = s.property_id where p.name like 'Fifth Avenue%' and s.suite = '301';
-insert into _ctx select 's32', s.id from public.property_spaces s join public.properties p on p.id = s.property_id where p.name like 'Fifth Avenue%' and s.suite = '305';
-insert into _ctx select 's44', s.id from public.property_spaces s where s.suite = 'A-8';
-insert into _ctx select 'a1', address_id from public.properties where name like 'Bedford Corner%';
-insert into _ctx select 'c1', id from public.contacts where last_name = 'Kowalski-Demo';
-insert into _ctx select 'c7', id from public.contacts where last_name = 'Baptiste-Demo';
-insert into _ctx select 'c10', id from public.contacts where last_name = 'Duarte-Demo';
-insert into _ctx select 'co_t5', id from public.companies where legal_name = 'Kent Avenue Threads Corp';
-insert into _ctx select 'lead_stoop', id from public.leads where title = 'Stoop Coffee Astoria cafe';
-insert into _ctx select 'lead_pierogi', id from public.leads where title like 'Pierogi Express%';
+insert into _ctx select 'l1', id from public.listings where title like 'Bedford Ave corner%' and org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 'l3', id from public.listings where title like 'Hylan Commons drive-thru%' and org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 'l4', id from public.listings where title like 'Manhattan Ave mixed-use%' and org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 'p3', id from public.properties where name like 'Fifth Avenue Storefronts%' and org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 's11', s.id from public.property_spaces s join public.properties p on p.id = s.property_id where p.name like 'Bedford Corner%' and s.suite = '100' and s.org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 's31', s.id from public.property_spaces s join public.properties p on p.id = s.property_id where p.name like 'Fifth Avenue%' and s.suite = '301' and s.org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 's32', s.id from public.property_spaces s join public.properties p on p.id = s.property_id where p.name like 'Fifth Avenue%' and s.suite = '305' and s.org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 's44', s.id from public.property_spaces s where s.suite = 'A-8' and s.org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 'a1', address_id from public.properties where name like 'Bedford Corner%' and org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 'c1', id from public.contacts where last_name = 'Kowalski-Demo' and org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 'c7', id from public.contacts where last_name = 'Baptiste-Demo' and org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 'c10', id from public.contacts where last_name = 'Duarte-Demo' and org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 'co_t5', id from public.companies where legal_name = 'Kent Avenue Threads Corp' and org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 'lead_stoop', id from public.leads where title = 'Stoop Coffee Astoria cafe' and org_id = (select v from _ctx where k='orgA');
+insert into _ctx select 'lead_pierogi', id from public.leads where title like 'Pierogi Express%' and org_id = (select v from _ctx where k='orgA');
 
 -- Owner A: seeded views and history ---------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-000000000001","role":"authenticated"}', true);
