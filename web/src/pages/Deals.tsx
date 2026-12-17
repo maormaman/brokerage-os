@@ -73,7 +73,7 @@ export function Deals() {
                     <span>{money(d.estimated_commission, d.currency)}</span>
                     <span className="muted">{d.probability_pct != null ? `${Math.round(d.probability_pct)}%` : ''}</span>
                   </div>
-                  <div className="small muted">{d.representation ? `${label(d.representation)} rep · ` : ''}{d.days_in_stage != null ? `${d.days_in_stage}d in stage` : d.executed_on ? `executed ${date(d.executed_on)}` : ''}{d.expected_close_on ? ` · close ${date(d.expected_close_on)}` : ''}</div>
+                  <div className="small muted">{d.representation ? `${label(d.representation)} rep · ` : ''}{d.days_in_stage != null ? `${d.days_in_stage}d in stage` : d.executed_on ? `executed ${date(d.executed_on)}` : ''}{d.expected_close_on && !d.executed_on ? ` · close ${date(d.expected_close_on)}` : ''}</div>
                 </div>
               ))}
             </div>

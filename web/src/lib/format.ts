@@ -6,7 +6,7 @@ export const money = (n?: number | null, cur = 'USD') =>
 
 export const num = (n?: number | null) => (n == null ? '' : new Intl.NumberFormat('en-US').format(n))
 
-export const sf = (n?: number | null) => (n == null ? '' : `${num(n)} SF`)
+export const sf = (n?: number | null) => (n == null ? '' : `${num(n)}\u00a0SF`)
 
 const RENT_BASIS: Record<string, string> = { per_sf_year: '/SF/yr', per_sf_month: '/SF/mo', per_month: '/mo', per_year: '/yr' }
 export const rent = (n?: number | null, basis?: string | null) =>
