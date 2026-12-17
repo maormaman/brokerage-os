@@ -21,7 +21,7 @@ export function Contacts() {
   return (
     <>
       <PageHead title="Contacts" sub="Landlords, tenants, owners, brokers and everyone else you work with"
-        actions={<button onClick={() => setAdding(true)}>Add contact</button>} />
+        actions={<><Link className="button ghostlink" to="/import">Import from Outlook</Link><button onClick={() => setAdding(true)}>Add contact</button></>} />
       <input className="search" type="search" placeholder="Search by name, email, phone or company" value={q} onChange={(e) => setQ(e.target.value)} />
       <Loading error={error} loading={loading && !data} />
       <div className="scroll">

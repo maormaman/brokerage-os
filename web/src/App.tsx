@@ -9,6 +9,7 @@ import { Properties, PropertyDetail } from './pages/Properties'
 import { Listings, ListingDetail } from './pages/Listings'
 import { Requirements, RequirementDetail } from './pages/Requirements'
 import { Deals, DealDetail } from './pages/Deals'
+import { Import } from './pages/Import'
 
 const NAV = [
   ['/', 'Dashboard'],
@@ -18,6 +19,7 @@ const NAV = [
   ['/requirements', 'Tenant requirements'],
   ['/contacts', 'Contacts'],
   ['/companies', 'Companies'],
+  ['/import', 'Import from Outlook'],
 ] as const
 
 function Shell() {
@@ -68,6 +70,7 @@ function Shell() {
           <Route path="/contacts/:id" element={<ContactDetail />} />
           <Route path="/companies" element={<Companies />} />
           <Route path="/companies/:id" element={<CompanyDetail />} />
+          <Route path="/import" element={<Import />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
