@@ -34,7 +34,7 @@ describe('cleanRows with a classic Outlook export', () => {
     expect(rosa.website).toBe('https://atlanticterrace.example.test')
     const mei = by('Tanaka')
     expect(mei.phones.map((p) => p.e164)).toEqual(['+12125550160', '+12125550199'])
-    expect(mei.address?.state).toBe('NY')
+    expect(mei.address).toEqual({ line1: '1 Liberty Plaza (sample), Floor 30', city: 'New York', state: 'NY', postal_code: '10006' })
   })
 
   it('keeps company-only rows, names email-only rows and warns on bad values', () => {

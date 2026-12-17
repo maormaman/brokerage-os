@@ -111,7 +111,7 @@ export function cleanRows(text: string): { rows: ImportRow[]; headers: string[];
     addPhones(get(r, 'home'), 'home')
     addPhones(get(r, 'fax'), 'fax')
 
-    const street = one(r, 'street').replace(/\s*\n\s*/g, ', ')
+    const street = get(r, 'street').join(', ').replace(/\s*\n\s*/g, ', ')
     const state = one(r, 'state').toUpperCase()
     const zip = one(r, 'zip')
     const address = street ? {

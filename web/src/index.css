@@ -198,7 +198,7 @@ td a { font-weight: 700; text-decoration: none; }
 .importbar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
 .bulk { display: flex; gap: 8px; flex-wrap: wrap; }
 .bulk select { width: auto; }
-table.import select { min-height: 36px; padding: 4px 6px; font-size: 14px; }
+table.import select { min-width: 150px; min-height: 36px; padding: 4px 6px; font-size: 14px; }
 table.import tr.off td { opacity: .5; }
 table.import input[type=checkbox] { width: 22px; height: 22px; }
 .ok { color: var(--ok); font-weight: 700; }

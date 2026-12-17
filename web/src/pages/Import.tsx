@@ -8,7 +8,7 @@ import { cleanRows, guessRole, nameKey, type ImportRow } from '../lib/outlook'
 import { phone } from '../lib/format'
 import { PageHead } from '../components/ui'
 
-type Decision = { include: boolean; role: string; match: null | { kind: 'email' | 'name'; id: string; name: string } }
+type Decision = { include: boolean; role: string; match: null | { kind: 'email' | 'name' | 'company'; id: string; name: string } }
 type Result = { contacts: number; companies: number; skipped: number; failures: string[] }
 
 const IMPORT_TAG = 'Outlook import'
@@ -50,20 +50,24 @@ export function Import() {
       setBusy(null); setError('This file has no name or email columns that look like an Outlook export.'); return
     }
     setBusy('Checking for contacts already in the CRM…')
-    const [emails, contacts] = await Promise.all([
+    const [emails, contacts, companies] = await Promise.all([
       supabase.from('contact_emails').select('email, contact_id, contacts(full_name)').eq('org_id', orgId),
       supabase.from('contacts').select('id, full_name').eq('org_id', orgId).is('deleted_at', null),
+      supabase.from('companies').select('id, legal_name').eq('org_id', orgId).is('deleted_at', null),
     ])
+    const byCompany = new Map((companies.data ?? []).map((c: any) => [String(c.legal_name).toLowerCase().trim(), { id: c.id, name: c.legal_name }]))
     const byEmail = new Map((emails.data ?? []).map((e: any) => [String(e.email).toLowerCase(), { id: e.contact_id, name: e.contacts?.full_name ?? '' }]))
     const byName = new Map((contacts.data ?? []).map((c: any) => [nameKey({ first_name: c.full_name ?? '', last_name: '' }), { id: c.id, name: c.full_name }]))
     const d: Record<string, Decision> = {}
     for (const r of p.rows) {
       const em = r.emails.map((e) => byEmail.get(e)).find(Boolean)
-      const nm = !em && (r.first_name || r.last_name) ? byName.get(nameKey(r)) : undefined
+      const person = !!(r.first_name || r.last_name)
+      const nm = !em && person ? byName.get(nameKey(r)) : undefined
+      const co = !person ? byCompany.get(r.company.toLowerCase()) : undefined
       d[r.key] = {
-        include: !em && !nm,
+        include: !em && !nm && !co,
         role: guessRole(r),
-        match: em ? { kind: 'email', ...em } : nm ? { kind: 'name', ...nm } : null,
+        match: em ? { kind: 'email', ...em } : nm ? { kind: 'name', ...nm } : co ? { kind: 'company', ...co } : null,
       }
     }
     setParsed(p)
@@ -97,7 +101,8 @@ export function Import() {
         if (r.company && !companyId.has(k)) {
           const id = crypto.randomUUID()
           companyId.set(k, id)
-          newCompanies.push({ id, org_id: orgId, legal_name: r.company })
+          const companyOnly = !r.first_name && !r.last_name
+          newCompanies.push({ id, org_id: orgId, legal_name: r.company, phone: companyOnly ? r.phones[0]?.e164 ?? null : null, website: companyOnly ? r.website || null : null })
         }
       }
       setBusy(`Creating ${newCompanies.length} companies…`)
@@ -162,6 +167,7 @@ export function Import() {
       await insertChunked('note_links', notes.map((n) => n.link), failures, (l) => `Note for ${who.get(l.contact_id)}`)
       setResult({ contacts: contacts.length - failedContacts, companies: newCompanies.length, skipped: rows.length - chosen.length, failures })
       setParsed(null)
+      setPasted('')
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     }
@@ -174,7 +180,7 @@ export function Import() {
       {result && (
         <section className="panel">
           <h3>Import finished</h3>
-          <p><strong>{result.contacts}</strong> contacts and <strong>{result.companies}</strong> new companies were added, all tagged “{IMPORT_TAG}”. {result.skipped} rows were left out.</p>
+          <p><strong>{result.contacts}</strong> contacts and <strong>{result.companies}</strong> new companies were added, all tagged “{IMPORT_TAG}”. {result.skipped} {result.skipped === 1 ? 'row was' : 'rows were'} left out.</p>
           {result.failures.length > 0 && <>
             <p className="error">{result.failures.length} items could not be saved:</p>
             <ul className="small">{result.failures.slice(0, 50).map((f, i) => <li key={i}>{f}</li>)}</ul>
@@ -186,8 +192,8 @@ export function Import() {
         <div className="cols">
           <section className="panel">
             <h3>1. Export from Outlook</h3>
-            <p className="small"><strong>Outlook for Windows (classic):</strong> File › Open &amp; Export › Import/Export › Export to a file › Comma Separated Values › pick <em>Contacts</em> › save the .csv.</p>
-            <p className="small"><strong>New Outlook or Outlook on the web:</strong> open People (the contacts icon) › Manage contacts (or the … menu) › Export contacts › All contacts › Export. A file called contacts.csv downloads.</p>
+            <p className="small"><strong>New Outlook for Windows, or Outlook on the web:</strong> select People in the left bar › Export contacts (top ribbon) › under “Contacts from this folder” pick All contacts › Export. The .csv lands in your Downloads folder.</p>
+            <p className="small"><strong>Classic Outlook for Windows:</strong> File › Open &amp; Export › Import/Export › Export to a file › Comma Separated Values › pick the Contacts folder under your account › Browse to save it › Finish.</p>
             <p className="small"><strong>Outlook for Mac:</strong> it has no CSV export. Use Outlook on the web (outlook.office.com) with the same account and follow the step above.</p>
             <p className="small muted">Check your brokerage's policy on copying client contacts before you import.</p>
           </section>
@@ -255,7 +261,7 @@ export function Import() {
                         {r.categories.length > 0 && <div className="muted small">Outlook: {r.categories.join(', ')}</div>}
                       </td>
                       <td className="small">
-                        {d.match && <div className="error">{d.match.kind === 'email' ? 'Already in CRM' : 'Same name in CRM'}: <Link to={`/contacts/${d.match.id}`}>{d.match.name}</Link></div>}
+                        {d.match && <div className="error">{d.match.kind === 'email' ? 'Already in CRM' : d.match.kind === 'company' ? 'Company already in CRM' : 'Same name in CRM'}: <Link to={`/${d.match.kind === 'company' ? 'companies' : 'contacts'}/${d.match.id}`}>{d.match.name}</Link></div>}
                         {r.mergedLines.length > 0 && <div className="muted">Merged with rows {r.mergedLines.join(', ')}</div>}
                         {r.warnings.map((w, i) => <div key={i} className="muted">{w}</div>)}
                         {!r.first_name && !r.last_name && <div className="muted">Company only, no person</div>}
@@ -270,7 +276,7 @@ export function Import() {
           {shown.length > 500 && <p className="muted small">Showing the first 500 of {shown.length}. All ticked rows are imported.</p>}
           <div className="importgo">
             <button className="ghost" disabled={!!busy} onClick={() => { setParsed(null); setPasted('') }}>Start over</button>
-            <button disabled={!!busy || chosen.length === 0} onClick={runImport}>{busy ?? `Import ${chosen.length} contacts`}</button>
+            <button disabled={!!busy || chosen.length === 0} onClick={runImport}>{busy ?? `Import ${chosen.filter((r) => r.first_name || r.last_name).length} people${chosen.some((r) => !r.first_name && !r.last_name) ? ` and ${chosen.filter((r) => !r.first_name && !r.last_name).length} companies` : ''}`}</button>
           </div>
           {error && <p className="error">{error}</p>}
         </>

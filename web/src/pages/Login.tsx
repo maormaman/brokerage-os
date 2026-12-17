@@ -20,7 +20,7 @@ export function Login() {
     <div className="login">
       <div className="login-art" aria-hidden="true">
         <div className="storefronts">
-          {['FOR LEASE', '2,400 SF', 'RETAIL', 'AVAILABLE', 'CORNER'].map((t, i) => (
+          {['FOR LEASE', '2,400 SF', 'RETAIL', 'OPEN', 'CORNER'].map((t, i) => (
             <div key={i} className="store"><div className="awning" /><div className="window"><span>{t}</span></div><div className="door" /></div>
           ))}
         </div>
